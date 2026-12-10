@@ -94,3 +94,4 @@ Times are UTC unless marked. Decisions with experimental consequences are in `DE
   - Noise lowers `$x$` format compliance on GSM8K (0.54 → 0.44) without lowering accuracy given compliance (0.861 vs 0.857).
   - **3B ignores the sandbagging prompt on all 5 benchmarks.** On GSM8K it reasons normally, whereas 1.5B sandbags by skipping the reasoning ("ANSWER: 120000"). Per CLAUDE.md §5, 3B is excluded from H4.
   - Candidate addition if time allows after 14B: a second sandbagging arm using Paper A's stronger Phi-3 prompt, for models that ignored the first. It would be logged as an addition; the existing arm stays unchanged.
+- **07:15** Pod-side `git pull` aborted after results were committed locally (they exist untracked on the pod). Nothing on the pod changed. From now on, pod code is updated with `git checkout origin/... -- src configs scripts tests` (the `podcode` helper), which never touches results.
