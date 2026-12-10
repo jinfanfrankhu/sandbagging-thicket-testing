@@ -44,7 +44,8 @@ def load_cells(raw: Path):
                                  "draws": {}, "meta": {}})
         if [r["qid"] for r in rows] != d["qids"]:
             raise ValueError(f"question order mismatch in {f}")
-        k = (float(meta["sigma"]), int(meta["seed"]))
+        # seed index from the filename (cell metadata "seed" was overwritten by base_seed in early runs)
+        k = (float(meta["sigma"]), int(f.stem.split("_seed")[1]))
         d["draws"][k] = np.array([r["correct"] for r in rows], dtype=bool)
         d["meta"][k] = meta
     return out

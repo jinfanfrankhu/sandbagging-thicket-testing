@@ -77,7 +77,6 @@ class DrawStats:
     def as_dict(self) -> dict:
         return {
             "sigma": self.sigma,
-            "seed": self.seed,
             "n_params": self.n_params,
             "realized_ratio": self.ratio,
             "realized_ratio_bf16_native": self.ratio_bf16_native,
