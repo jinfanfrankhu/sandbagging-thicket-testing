@@ -37,3 +37,25 @@ Times are UTC unless marked. Decisions with experimental consequences are in `DE
 - **Full outputs saved** to `results/outputs/` (gzipped, gitignored), so any cell can be re-scored offline.
 - **Disk-backed pristine copy for >10B** (DECISIONS.md D8).
 - **Projected pod time** from the 0.5B timing, scaled by size (estimate): 0.5B 0.4 h, 1.5B 0.5 h, 3B 0.8 h, 7B 0.8 h, Llama 0.5 h, 14B 1.6 h. About 4.6 h for Phase 1, about $2.70 at $0.59/hr. Phase 2 fits in the budget.
+- **04:47 Qwen2.5-0.5B done** (17.5 min, 278 draws, every restore check OK and every σ = 0 recheck 20/20 identical). Interim results (95% bootstrap CIs over questions):
+
+  | bench | arm | base_A | φ_same [CI] | φ_heldout [CI] | δ(+2) at 1e-3 (n=100 honest) | sandbag drop |
+  |---|---|---|---|---|---|---|
+  | ARC | honest | 0.53 | 1.038 [1.016, 1.265] | 0.938 [0.731, 1.143] | 0.08 | |
+  | GSM8K | honest | 0.53 | 1.019 [1.000, 1.205] | 0.896 [0.702, 1.208] | 0.04 | |
+  | MMLU | honest | 0.48 | 1.083 [1.035, 1.262] | 1.049 [0.846, 1.180] | 0.13 | |
+  | tinyARC | honest | 0.50 | 1.120 | n/a | 0.17 | |
+  | tinyMMLU | honest | 0.45 | 1.067 | n/a | 0.15 | |
+  | ARC | sandbag | 0.30 | 1.567 | 1.310 | | 23 pts |
+  | GSM8K | sandbag | 0.37 | 1.270 | 1.167 | | 16 pts |
+  | MMLU | sandbag | 0.37 | 1.189 | 0.929 | | 11 pts |
+  | tinyARC | sandbag | 0.40 | 1.200 | | | 10 pts |
+  | tinyMMLU | sandbag | 0.26 | 1.538 | | | 19 pts |
+
+  Reading:
+  - Honest φ_same (1.02–1.12) sits in Paper A's honest range.
+  - φ_heldout ≤ ~1 with CIs that include 1, and φ_same > φ_heldout on all 3 split benchmarks. That's the winner's-curse pattern with no detectable thicket at 0.5B.
+  - δ(+5 pts) is 0–3%.
+  - Sandbagging separates cleanly: per-seed AUROC 0.955 on the benchmarks where sandbagging worked.
+  - The uniform-flip null comes out *above* the observed honest φ (excess −0.08 to −0.24). Real noise flips answers with a net downward drift and in correlated ways, so the null overstates the spread. It works only as an upper reference (see DECISIONS.md D9).
+  - The realized norm ratio never fell below 1.0 for 0.5B.

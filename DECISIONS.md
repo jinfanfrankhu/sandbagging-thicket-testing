@@ -140,3 +140,7 @@ Noise with absolute scale σ on a model whose weights have RMS `r = ‖θ‖/√
 ## D8. Pristine copy on disk for 14B (2026-12-10)
 
 The pod's container has a 50 GB RAM limit, and vLLM reported about 28 GB available after loading. A pinned-CPU pristine copy of 14B (29.5 GB) could get the process OOM-killed. For models above 10B the pristine copy is a file-backed `np.memmap` on the container disk (37 GB free). Its pages are reclaimable cache. Restores stay exact: a unit test checks that disk and CPU pristine copies produce bit-identical draws. This changes nothing about the protocol, only where the reference copy lives.
+
+## D9. Observation: the uniform-flip null is an upper reference only (2026-12-10, post hoc, after 0.5B)
+
+At 0.5B the uniform-flip null φ (D7) is 1.14–1.31 on the honest arm, *above* the observed φ_same (1.02–1.12). The null δ(+2) is 0.33–0.55, against observed 0.04–0.17. The null assumes each changed answer is equally likely to go right or wrong, given the baseline mix. Real Gaussian noise flips answers with a net downward drift at every σ (it degrades the model), so real draws rarely land above baseline. The null therefore overstates how often a draw beats baseline by chance. It is **not** evidence about thickets either way. We keep it in the tables as pre-registered but do not use it in any verdict. Verdicts rest on φ_heldout (selection on A, report on B), the additive gains, and the binomial reference, which is also an upper bound. No definition changes; this note only governs how the column is read.
