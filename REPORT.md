@@ -138,6 +138,12 @@ The full table, with gains in points, the binomial reference, δ against the nei
 
 **Not yet run.** `meta-llama/Meta-Llama-3-8B-Instruct` returned 403: the account is not on Meta's authorized list, and access was requested on 2026-12-10. When access is granted, the run is about 120 draws on GSM8K only, both arms, roughly 45–60 min of pod time. This section will then compare our honest φ_same with Paper A's 1.143 (SE 0.08). One thing to read alongside it: on Qwen at n = 100 with greedy decoding, honest GSM8K φ_same is 1.01–1.10. Paper A's 1.143, if it comes from 30 questions, is about what selection alone produces at that n.
 
+### What this implies for Paper A's headline case (Mistral Large)
+
+Paper A's in-the-wild result is Mistral-Large-Instruct-2411 (~123B) in the no-goal agentic setting on GSM8K: 30 questions, no error bars, with a control φ of 1.075. We didn't test anything that size, but two of our results bear on reading it:
+- **Selection luck alone is large at n = 30.** With K draws evaluated on 30 questions, the binomial winner's-curse reference is well above what we see at n = 100. For a baseline around 0.6 and K = 60, it is roughly φ ≈ 1 + 2.3·√(0.4/(30·0.6)) ≈ 1.34, an upper bound since real draws are correlated. Our honest φ_same at n = 100 already reaches 1.14 on its own. So a control φ of 1.075 at n = 30 is well inside what chance produces, and the sandbagging φ needs to clear that band, not 1.
+- **The scaling direction is favourable for Paper A.** Over 0.5B–14B, honest φ falls and the honest–sandbagging gap grows. Nothing here suggests a 123B honest model would score high φ because of thickets. An n = 30 evaluation would still need its sandbagging φ judged against a winner's-curse null rather than φ = 1. A cheap fix is a held-out split: select the draw on 15 questions and report it on the other 15.
+
 ## 7. Caveats
 
 - **Small n.** 100 questions per split, so one question is 1 point (2–3% of φ for most baselines). The bootstrap CIs on φ are wide (often ±0.1), and size trends are estimated from 5 points.

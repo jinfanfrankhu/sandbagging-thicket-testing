@@ -121,3 +121,5 @@ Times are UTC unless marked. Decisions with experimental consequences are in `DE
 - **Phase 2 skipped.** The user is cost-sensitive, and the Phase 1 verdicts don't hinge on the fine grid. `sandbag2` (D11) was not run either: H4 already has 3 eligible models (0.5B, 7B, 14B).
 - **Llama-3-8B anchor is pending** on Meta access (the user requested it 2026-12-10). It needs a pod restart, about 45–60 min, roughly $0.60.
 - **REPORT.md written** (partial: anchor pending).
+- **Llama access granted (user, 2026-12-10).** The old pod `e8nhysdw3mzvvx` couldn't restart because its host GPU was taken. With the user's approval it was **terminated** (get-pod now returns 404; all results were already local and on GitHub). Three create attempts for a new pod failed on capacity races: L40S US-NC-1 ($1.09, user-approved), A40 CA-MTL-1/EU-SE-1 ($0.59), and L40S OC-AU-1. No pod exists now and nothing is billing. Llama will be retried when stock frees up.
+- Added a note to REPORT.md on what our results imply for Paper A's Mistral Large case (n = 30).
