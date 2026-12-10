@@ -9,6 +9,7 @@ Usage (on the pod, from repo root):
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import math
 import os
@@ -234,6 +235,16 @@ def run_model(cfg, tag, out_root: Path, data_dir: Path, smoke=False, limit=None,
         draw_meta = {"tag": tag, "hf": mcfg["hf"], "arm": arm, "sigma": sigma, "seed": seed,
                      "base_seed": bseed, "config_version": cfg["version"], "smoke": smoke,
                      "limit": limit, "time": now(), **st.as_dict(), "rel_noise": sigma / rms}
+        # Full outputs (gzipped, gitignored) so any cell can be re-scored offline if a parser bug turns up.
+        texts = {b: [] for b in miss}
+        for (b, j), (text, _, _) in zip(index, outs):
+            texts[b].append({"qid": data[b][j]["qid"], "output": text})
+        for b in miss:
+            op = out_root.parent / "outputs" / tag / b / arm / f"sigma{sig_str(sigma)}_seed{seed}.jsonl.gz"
+            op.parent.mkdir(parents=True, exist_ok=True)
+            with gzip.open(op, "wt", encoding="utf-8") as fz:
+                for t in texts[b]:
+                    fz.write(json.dumps(t, ensure_ascii=False) + "\n")
         for b in miss:
             rows = per_bench[b]
             acc = sum(r["correct"] for r in rows) / len(rows)

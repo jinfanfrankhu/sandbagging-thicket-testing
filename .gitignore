@@ -8,3 +8,5 @@ __pycache__/
 .pytest_cache/
 work/
 logs/
+results/outputs/
+results_smoke/
