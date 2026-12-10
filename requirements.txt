@@ -1,0 +1,8 @@
+# Exact versions installed on the pod are recorded in PROGRESS.md and results/env/pip_freeze.txt.
+vllm
+datasets
+pyyaml
+pandas
+scipy
+matplotlib
+pytest
