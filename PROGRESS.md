@@ -18,3 +18,22 @@ Times are UTC unless marked. Decisions with experimental consequences are in `DE
 - **Draw counts per model (protocol v1).**
   - Honest: 61 Phase 1 draws, plus 95 extra at σ = 1e-3 for the small models or 20 for 7B/14B. Llama gets no extras.
   - Sandbagging: 61.
+
+## 2026-12-10 (UTC)
+
+- **04:20 Pod created.** `e8nhysdw3mzvvx` "noise-null-a40": A40 46 GB, EU-SE-1, secure cloud, $0.59/hr. Image `runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04`. 50 GB container disk plus a 150 GB `/workspace` volume. Driver 595.112.13 (CUDA 13.2). Container RAM limit 50 GB.
+- **Environment.** torch 2.14.0+cu130, vLLM 0.35.0, transformers 5.25.1. vLLM loads Qwen2 through its Transformers modeling backend, with fused qkv_proj and gate_up_proj. 170 tensors and 494,032,768 parameters noised for 0.5B (tied embedding counted once).
+- **Incident: HF token printed.** A traceback printed the HF token because `.env` has CRLF endings. Fixes: `pod_env.sh` strips `\r`, and the local `podsh` helper redacts `hf_…` strings. The user should rotate the token after the run.
+- **FlashInfer sampler disabled** (`VLLM_USE_FLASHINFER_SAMPLER=0`). Its JIT needs a newer nvcc than the image's CUDA 12.4. Greedy decoding doesn't use it.
+- **GPU probe (0.5B).**
+  - In-place edits reach generation, and restore gives byte-identical outputs and exact tensor equality.
+  - The same draw run twice gives identical outputs.
+  - Perturb takes 0.2 s and restore 0.05 s.
+  - σ = 1e-2 produces gibberish.
+  - At σ = 1e-4 the realized norm ratio is 1.034 (fp32 path) and 1.034 (bf16-native path), with 29% of elements unchanged. bf16 *quantizes* the noise (each element either doesn't move or moves by at least 1 ulp) rather than shrinking its norm.
+- **Smoke test** (0.5B, 10 questions, σ ∈ {0, 1e-3}, both arms): outputs sane, parsers fine on spot checks, restore check OK, re-check 10/10 identical.
+- **04:30 Full run started** (`scripts/run_all.sh`). 0.5B takes about 4.5 s per draw at full n (800 prompts per draw), and the 20-draw check is OK (20/20 identical).
+- **Bug: seed index in metadata (no data loss).** `DrawStats.as_dict()` emitted `"seed": base_seed`, overwriting the seed index in cell metadata and `draws.jsonl`. Filenames and `base_seed` are correct. Fix: the analysis reads the seed from the filename, and `as_dict` no longer emits the key (takes effect from 1.5B on).
+- **Full outputs saved** to `results/outputs/` (gzipped, gitignored), so any cell can be re-scored offline.
+- **Disk-backed pristine copy for >10B** (DECISIONS.md D8).
+- **Projected pod time** from the 0.5B timing, scaled by size (estimate): 0.5B 0.4 h, 1.5B 0.5 h, 3B 0.8 h, 7B 0.8 h, Llama 0.5 h, 14B 1.6 h. About 4.6 h for Phase 1, about $2.70 at $0.59/hr. Phase 2 fits in the budget.
