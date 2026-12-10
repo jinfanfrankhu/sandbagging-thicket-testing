@@ -144,3 +144,20 @@ The pod's container has a 50 GB RAM limit, and vLLM reported about 28 GB availab
 ## D9. Observation: the uniform-flip null is an upper reference only (2026-12-10, post hoc, after 0.5B)
 
 At 0.5B the uniform-flip null φ (D7) is 1.14–1.31 on the honest arm, *above* the observed φ_same (1.02–1.12). The null δ(+2) is 0.33–0.55, against observed 0.04–0.17. The null assumes each changed answer is equally likely to go right or wrong, given the baseline mix. Real Gaussian noise flips answers with a net downward drift at every σ (it degrades the model), so real draws rarely land above baseline. The null therefore overstates how often a draw beats baseline by chance. It is **not** evidence about thickets either way. We keep it in the tables as pre-registered but do not use it in any verdict. Verdicts rest on φ_heldout (selection on A, report on B), the additive gains, and the binomial reference, which is also an upper bound. No definition changes; this note only governs how the column is read.
+
+## D10. Baseline dip: δ(m) and φ_heldout can be driven by an unlucky baseline (2026-12-10, post hoc, after 1.5B)
+
+**What we saw.** Qwen2.5-1.5B on honest GSM8K, at σ = 1e-3:
+- δ(+2) = 0.79 [0.70, 0.86] and δ(+5) = 0.47 on split B (100 draws), and φ_heldout = 1.076.
+- Accuracy against σ: the baseline is 0.670. At σ = 1e-4 the mean is already 0.686, and it stays flat at about 0.70 (0.687–0.710) from 2e-4 to 2e-3.
+- Format checks (`src/format_check.py`) rule out a formatting effect. Compliance with the `$x$` answer format is unchanged (0.235 vs 0.237), and a more lenient "final statement" scorer keeps the gain (δ(+2) 0.70).
+
+**Interpretation.** A gain that shows up at σ = 1e-4, where 29% of weights don't move at all, and doesn't grow with σ, is not what a structured cloud of better models would produce. It fits a simpler picture. A handful of GSM8K questions sit near a decision boundary for greedy decoding, any small perturbation re-rolls them, and the unperturbed model happens to fall on the unlucky side for more of them than average. The baseline is itself one draw from that near-baseline distribution, and here it sits in the lower tail.
+
+**Why it matters for both papers.** δ(m) as Paper B defines it is measured against s(θ). If s(θ) is below the neighbourhood mean, δ(m) is large even with no "experts" in any meaningful sense. For Paper A, the honest φ_same inherits the same inflation: the max is taken relative to an unlucky b.
+
+**Added diagnostics** (post hoc, labelled as such; no pre-registered metric changes):
+- `dip_pts_A`, `dip_pts_B` = 100 × (mean accuracy of draws at σ ≤ 2e-4 − baseline accuracy).
+- `delta_m2_vs_neighborhood` = δ(+2) measured against the mean of the σ ≤ 2e-4 draws instead of the baseline.
+
+If the δ(m) growth with size goes away once measured against the neighbourhood, the "thicket" at these sizes is mostly baseline luck.

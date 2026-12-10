@@ -263,6 +263,17 @@ def analyze(raw: Path, out_dir: Path, cfg: dict):
             dA = np.array([d["draws"][k][maskA].mean() for k in dkeys]) - r["base_A"]
             dB = accs_e - base_e
             r["corr_dA_dB_at_delta_sigma"] = float(np.corrcoef(dA, dB)[0, 1]) if dA.std() > 0 and dB.std() > 0 else np.nan
+        # baseline dip (D10, post hoc): mean accuracy of near-zero-noise draws minus the baseline.
+        tiny = [k for k in d["draws"] if 0 < k[0] <= 2e-4]
+        if tiny:
+            for nm, msk in (("A", maskA), ("B", maskB)):
+                if msk is None:
+                    continue
+                r[f"dip_pts_{nm}"] = 100 * (np.mean([d["draws"][k][msk].mean() for k in tiny])
+                                            - d["draws"][(0.0, 0)][msk].mean())
+            # delta(+2) on the eval set measured against the near-zero-noise mean instead of the baseline
+            ref = np.mean([d["draws"][k][evalmask].mean() for k in tiny])
+            r["delta_m2_vs_neighborhood"] = float((accs_e >= ref + 0.02 - 1e-9).mean()) if len(accs_e) else np.nan
         # per-seed (Paper A trial) phis
         ps = per_seed_phis(cfg, d, arm, maskA if has_split else None)
         r["phi_per_seed_mean"] = float(np.mean(ps)) if ps else np.nan

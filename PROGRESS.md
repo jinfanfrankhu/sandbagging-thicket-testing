@@ -59,3 +59,21 @@ Times are UTC unless marked. Decisions with experimental consequences are in `DE
   - Sandbagging separates cleanly: per-seed AUROC 0.955 on the benchmarks where sandbagging worked.
   - The uniform-flip null comes out *above* the observed honest φ (excess −0.08 to −0.24). Real noise flips answers with a net downward drift and in correlated ways, so the null overstates the spread. It works only as an upper reference (see DECISIONS.md D9).
   - The realized norm ratio never fell below 1.0 for 0.5B.
+- **05:25 Qwen2.5-1.5B done** (37 min, 278 draws, all checks OK). Interim:
+
+  | bench | arm | base_A | φ_same [CI] | φ_heldout [CI] | δ(+2) at 1e-3 [Wilson] | δ(+2) vs neighbourhood | sandbag drop |
+  |---|---|---|---|---|---|---|---|
+  | ARC | honest | 0.76 | 1.013 [1.000, 1.091] | 1.003 [0.831, 1.082] | 0.05 | 0.00 | |
+  | GSM8K | honest | 0.68 | 1.103 [1.067, 1.286] | 1.076 [0.947, 1.210] | **0.79 [0.70, 0.86]** | 0.53 | |
+  | MMLU | honest | 0.57 | 1.140 [1.090, 1.333] | 0.914 [0.830, 1.100] | 0.10 | 0.10 | |
+  | tinyARC | honest | 0.73 | 1.014 | | 0.09 | 0.03 | |
+  | tinyMMLU | honest | 0.51 | 1.098 | | 0.36 | 0.24 | |
+  | GSM8K | sandbag | 0.30 | 2.233 | 1.909 | | | 38 pts |
+  | ARC / MMLU / tiny* | sandbag | | 1.03–1.16 | | | | −2 to 3 pts (prompt ignored) |
+
+  Reading:
+  - **GSM8K at 1.5B is the first thicket-like signal.** The average noised draw beats baseline (0.708 vs 0.670), and the gain isn't formatting: `$x$` compliance is unchanged and the lenient scorer keeps it.
+  - Part of it is baseline luck (DECISIONS.md D10). Accuracy is already +1.6 points at σ = 1e-4 and then flat. Measured against the neighbourhood, δ(+2) falls from 0.79 to 0.53.
+  - **MMLU** is pure winner's curse (φ_same 1.14 vs φ_heldout 0.91).
+  - **1.5B ignores the MC sandbagging prompt**, so only GSM8K enters H4 for this model (per-seed AUROC 1.0 on GSM8K).
+- New post-hoc diagnostics: `src/format_check.py` and the `dip_pts` / `delta_m2_vs_neighborhood` columns (D10).
