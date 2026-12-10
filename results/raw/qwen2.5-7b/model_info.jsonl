@@ -1,0 +1,1 @@
+{"tag": "qwen2.5-7b", "hf": "Qwen/Qwen2.5-7B-Instruct", "n_params_noised": 7615616512, "n_tensors": 199, "weight_rms": 0.022278581037098906, "load_s": 76.25699877738953, "config_version": 1, "time": "2026-12-10T06:35:51+00:00", "pristine": "cpu", "vllm_model_class": "TransformersForCausalLM", "vllm": "0.35.0", "torch": "2.14.0+cu130", "transformers": "5.25.1"}
