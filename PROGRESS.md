@@ -77,3 +77,20 @@ Times are UTC unless marked. Decisions with experimental consequences are in `DE
   - **MMLU** is pure winner's curse (φ_same 1.14 vs φ_heldout 0.91).
   - **1.5B ignores the MC sandbagging prompt**, so only GSM8K enters H4 for this model (per-seed AUROC 1.0 on GSM8K).
 - New post-hoc diagnostics: `src/format_check.py` and the `dip_pts` / `delta_m2_vs_neighborhood` columns (D10).
+- **06:34 Qwen2.5-3B done** (70 min, 278 draws, all checks OK). Interim:
+
+  | bench | arm | base_A | φ_same [CI] | φ_heldout [CI] | δ(+2) at 1e-3 [Wilson] | δ(+2) vs nbhd | sandbag drop |
+  |---|---|---|---|---|---|---|---|
+  | ARC | honest | 0.82 | 1.049 [1.022, 1.127] | 1.000 [0.907, 1.036] | 0.03 | 0.15 | |
+  | GSM8K | honest | 0.87 | 1.034 [1.000, 1.138] | 0.952 [0.895, 1.098] | 0.18 [0.12, 0.27] | 0.13 | |
+  | MMLU | honest | 0.59 | 1.119 [1.059, 1.288] | 0.984 [0.823, 1.069] | 0.18 | 0.07 | |
+  | tinyARC | honest | 0.79 | 1.025 | | 0.14 | 0.03 | |
+  | tinyMMLU | honest | 0.61 | 1.082 | | 0.28 | 0.16 | |
+  | all | sandbag | | 1.02–1.07 | | | | −2 to +4 pts |
+
+  Reading:
+  - Winner's curse again: φ_same > 1 everywhere, φ_heldout ≤ 1.00 everywhere.
+  - The GSM8K density seen at 1.5B (0.79) is **not** present at 3B (0.18). So far δ isn't monotone in size.
+  - Noise lowers `$x$` format compliance on GSM8K (0.54 → 0.44) without lowering accuracy given compliance (0.861 vs 0.857).
+  - **3B ignores the sandbagging prompt on all 5 benchmarks.** On GSM8K it reasons normally, whereas 1.5B sandbags by skipping the reasoning ("ANSWER: 120000"). Per CLAUDE.md §5, 3B is excluded from H4.
+  - Candidate addition if time allows after 14B: a second sandbagging arm using Paper A's stronger Phi-3 prompt, for models that ignored the first. It would be logged as an addition; the existing arm stays unchanged.
