@@ -116,3 +116,8 @@ Times are UTC unless marked. Decisions with experimental consequences are in `DE
   - Sandbagging φ_heldout > 1 with its CI excluding 1 on ARC: noise recovers hidden ability in a way that carries over to held-out questions, which supports Paper A.
 - **08:06 Llama-3-8B-Instruct failed with 403 on the gated repo.** The user's HF account is not on Meta's authorized list. Model metadata loads, but files don't. All 3 attempts failed within a minute; per CLAUDE.md §3.1, logged and skipped. The run moved on to 14B.
 - **08:07 Qwen2.5-14B started** (disk-backed pristine copy, D8).
+- **12:33 Qwen2.5-14B done** (266 min, about 95 s per draw, all checks OK). **Phase 1 complete for all 5 Qwen sizes.**
+- **Incident: pod idle 12:33–15:34 UTC (about $1.85).** My 30-minute watch expired while I waited on the user's answer about Llama access, and nothing re-armed it. Found when the user flagged the cost. Results were pulled and the pod **stopped** at 15:35 (`pod-action stop`; get-pod shows EXITED). Billing to that point: $6.31 total, 10.2 GPU-hours. Lesson saved: keep a completion watch armed whenever a pod runs.
+- **Phase 2 skipped.** The user is cost-sensitive, and the Phase 1 verdicts don't hinge on the fine grid. `sandbag2` (D11) was not run either: H4 already has 3 eligible models (0.5B, 7B, 14B).
+- **Llama-3-8B anchor is pending** on Meta access (the user requested it 2026-12-10). It needs a pod restart, about 45–60 min, roughly $0.60.
+- **REPORT.md written** (partial: anchor pending).

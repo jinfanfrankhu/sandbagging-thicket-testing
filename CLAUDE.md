@@ -212,8 +212,8 @@ Then stop the pod (§3.0 teardown) and update the Status section below.
 
 ## Status
 <!-- Claude Code: update this section at each commit -->
-- Started: _not yet_
-- Compute: RunPod (pod id / GPU / $ cap: _tbd_)
-- Tier: _tbd_
-- Completed models: _none_
+- Started: 2026-12-09 (setup), pod run 2026-12-10 04:20 UTC
+- Compute: RunPod pod e8nhysdw3mzvvx, A40 $0.59/hr, cap $15; stopped 2026-12-10 15:35 UTC ($6.31 billed)
+- Tier: 24–48 GB (A40): Qwen2.5 0.5B–14B; no 32B by user choice
+- Completed models: Qwen2.5-Instruct 0.5B, 1.5B, 3B, 7B, 14B (Phase 1, both arms). Llama-3-8B anchor pending gated access.
 - Last commit: _none_
