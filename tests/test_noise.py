@@ -118,3 +118,24 @@ def test_sigma_zero_is_identity():
     assert math.isnan(st.ratio)
     for (_, p), o in zip(ps, orig):
         assert torch.equal(p, o)
+
+
+def test_disk_pristine_exact_restore(tmp_path):
+    import warnings
+    warnings.filterwarnings("ignore")
+    ps = make_params(torch.bfloat16)
+    orig = [p.detach().clone() for _, p in ps]
+    n = WeightNoiser(ps, pristine_device=f"disk:{tmp_path}")
+    st = n.perturb(1e-2, 5)
+    assert abs(st.ratio - 1) < 0.2
+    assert not torch.equal(ps[0][1], orig[0])
+    n.restore()
+    for (_, p), o in zip(ps, orig):
+        assert torch.equal(p, o)
+    assert n.verify_restored()["ok"]
+    # same draw from disk pristine == same draw from cpu pristine
+    ps2 = make_params(torch.bfloat16)
+    n2 = WeightNoiser(ps2)
+    n.perturb(1e-3, 11); n2.perturb(1e-3, 11)
+    for (_, a), (_, b) in zip(ps, ps2):
+        assert torch.equal(a, b)

@@ -163,7 +163,9 @@ def run_model(cfg, tag, out_root: Path, data_dir: Path, smoke=False, limit=None,
     eng = Engine(mcfg["hf"], ecfg)
     t_load = time.time() - t0
     params = list(eng.model.named_parameters())
-    noiser = WeightNoiser(params, pristine_device="cpu")
+    # >10B: pristine copy on container disk (memmap) to stay inside the pod's 50 GB RAM limit.
+    pristine = f"disk:/root/pristine/{tag}" if mcfg["params_b"] > 10 else "cpu"
+    noiser = WeightNoiser(params, pristine_device=pristine)
     import torch
 
     theta_sq = sum(float((p.detach().float() ** 2).sum()) for _, p in noiser.params)
@@ -172,7 +174,7 @@ def run_model(cfg, tag, out_root: Path, data_dir: Path, smoke=False, limit=None,
     model_dir.mkdir(parents=True, exist_ok=True)
     info = {"tag": tag, "hf": mcfg["hf"], "n_params_noised": noiser.n_params,
             "n_tensors": len(noiser.params), "weight_rms": rms, "load_s": t_load,
-            "config_version": cfg["version"], "time": now(),
+            "config_version": cfg["version"], "time": now(), "pristine": pristine,
             "vllm_model_class": type(eng.model).__name__}
     try:
         import vllm, transformers

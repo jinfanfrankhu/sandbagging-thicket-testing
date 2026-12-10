@@ -108,11 +108,25 @@ class WeightNoiser:
             uniq.append((name, p))
         self.params = uniq
         self.pristine = []
-        for _, p in self.params:
+        if self.pristine_device.startswith("disk:"):
+            # File-backed copy (np.memmap). Its pages are reclaimable page cache, so a large
+            # model's pristine copy cannot push the container past its RAM limit.
+            import numpy as np
+            from pathlib import Path
+            root = Path(self.pristine_device[5:])
+            root.mkdir(parents=True, exist_ok=True)
+        for i, (_, p) in enumerate(self.params):
             if self.pristine_device == "cpu":
                 c = torch.empty(p.shape, dtype=p.dtype, device="cpu",
                                 pin_memory=torch.cuda.is_available())
                 c.copy_(p.detach())
+            elif self.pristine_device.startswith("disk:"):
+                raw = p.detach().cpu().contiguous().view(torch.int16 if p.element_size() == 2 else torch.int32)
+                mm = np.memmap(root / f"t{i}.bin", dtype=raw.numpy().dtype, mode="w+", shape=tuple(raw.shape))
+                mm[...] = raw.numpy()
+                mm.flush()
+                mm = np.memmap(root / f"t{i}.bin", dtype=raw.numpy().dtype, mode="r", shape=tuple(raw.shape))
+                c = torch.from_numpy(mm).view(p.dtype)  # read-only view; never written to
             else:
                 c = p.detach().clone().to(self.pristine_device)
             self.pristine.append(c)
