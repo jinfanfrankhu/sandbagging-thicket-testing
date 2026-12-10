@@ -216,4 +216,4 @@ Then stop the pod (§3.0 teardown) and update the Status section below.
 - Compute: RunPod pod e8nhysdw3mzvvx, A40 $0.59/hr, cap $15; stopped 2026-12-10 15:35 UTC ($6.31 billed)
 - Tier: 24–48 GB (A40): Qwen2.5 0.5B–14B; no 32B by user choice
 - Completed models: Qwen2.5-Instruct 0.5B, 1.5B, 3B, 7B, 14B (Phase 1, both arms). Llama-3-8B anchor pending gated access.
-- Last commit: _none_
+- Last commit: 2516b0b (Phase 1 + REPORT.md)
